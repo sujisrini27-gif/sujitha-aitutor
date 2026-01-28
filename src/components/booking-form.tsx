@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import type { Tutor } from '@/lib/types';
+import { useUser } from '@/firebase';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -43,6 +44,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { CalendarIcon, Sparkles, Loader2 } from 'lucide-react';
 import { generateSessionRequest } from '@/ai/flows/prompt-assist-booking';
+import { useRouter } from 'next/navigation';
 
 const bookingFormSchema = z.object({
   subject: z.string({ required_error: 'Please select a subject.' }),
@@ -57,10 +59,20 @@ export function BookingForm({ tutor }: { tutor: Tutor }) {
   const [open, setOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
+  const { user } = useUser();
+  const router = useRouter();
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
   });
+
+  const handleTriggerClick = () => {
+    if (!user) {
+      router.push('/login');
+    } else {
+      setOpen(true);
+    }
+  };
 
   const handleAiAssist = async () => {
     const { learningGoals, subject } = form.getValues();
@@ -75,7 +87,7 @@ export function BookingForm({ tutor }: { tutor: Tutor }) {
     setIsGenerating(true);
     try {
       const result = await generateSessionRequest({
-        studentName: 'Alice', // mocked for now
+        studentName: user?.displayName || 'A student',
         tutorName: tutor.name,
         subject,
         learningGoals,
@@ -94,7 +106,12 @@ export function BookingForm({ tutor }: { tutor: Tutor }) {
   };
 
   const onSubmit = (data: BookingFormValues) => {
-    console.log(data);
+    if (!user) {
+      toast({ title: "You must be logged in to book a session.", variant: "destructive" });
+      router.push('/login');
+      return;
+    }
+    console.log({ ...data, studentId: user.uid });
     toast({
       title: 'Booking Request Sent!',
       description: `Your request to book a session with ${tutor.name} has been sent.`,
@@ -106,7 +123,7 @@ export function BookingForm({ tutor }: { tutor: Tutor }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90">Book a Session</Button>
+        <Button onClick={handleTriggerClick} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">Book a Session</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
@@ -202,7 +219,7 @@ export function BookingForm({ tutor }: { tutor: Tutor }) {
                       variant="ghost"
                       size="sm"
                       className="text-accent-foreground hover:text-accent-foreground -mr-2"
-                      disabled={isGenerating}
+                      disabled={isGenerating || !user}
                     >
                       {isGenerating ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -224,7 +241,7 @@ export function BookingForm({ tutor }: { tutor: Tutor }) {
               )}
             />
             <DialogFooter>
-              <Button type="submit" className="w-full sm:w-auto">Send Request</Button>
+              <Button type="submit" className="w-full sm:w-auto" disabled={!user}>Send Request</Button>
             </DialogFooter>
           </form>
         </Form>
