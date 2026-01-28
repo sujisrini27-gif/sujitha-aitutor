@@ -20,7 +20,9 @@ const chatSchema = z.object({
 type ChatFormValues = z.infer<typeof chatSchema>;
 
 export default function ChatbotPage() {
-  const [history, setHistory] = useState<ChatMessageType[]>([]);
+  const [history, setHistory] = useState<ChatMessageType[]>([
+    { role: 'model', content: 'Which subject do you want to chat with me?' }
+  ]);
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
@@ -30,23 +32,6 @@ export default function ChatbotPage() {
       message: '',
     },
   });
-
-  const getInitialMessage = async () => {
-    setIsLoading(true);
-    try {
-      const response = await subjectChat({ history: [] });
-      setHistory([{ role: 'model', content: response.response }]);
-    } catch (error) {
-      console.error('Initial message failed:', error);
-      setHistory([{ role: 'model', content: 'Sorry, I am having trouble starting. Please try again later.' }]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  
-  useEffect(() => {
-    getInitialMessage();
-  }, []);
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -87,13 +72,8 @@ export default function ChatbotPage() {
             {history.map((msg, index) => (
                 <ChatMessage key={index} role={msg.role} content={msg.content} />
             ))}
-            {isLoading && history.length > 0 && (
+            {isLoading && (
                 <ChatMessage role="model" content="..." />
-            )}
-             {isLoading && history.length === 0 && (
-                <div className="flex justify-center items-center h-full">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
             )}
         </CardContent>
         <div className="border-t p-4">
