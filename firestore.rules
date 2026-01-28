@@ -1,0 +1,87 @@
+/**
+ * # Firestore Security Rules
+ *
+ * ## Core Philosophy
+ * This ruleset enforces a strict user-ownership model. All user data is private
+ * and can only be accessed by the authenticated user who owns it. This ensures
+ * a high degree of data privacy and isolation between users.
+ *
+ * ## Data Structure
+ * The data is organized into a single top-level collection: `/users`. Each document
+ * within this collection is identified by a user's unique Firebase Authentication UID.
+ * This structure, `/users/{userId}`, is fundamental to the security model.
+ *
+ * ## Key Security Decisions
+ * - **Strict Ownership**: A user can only read, update, or delete their own
+ *   `/users/{userId}` document.
+ * - **Signup Enabled**: A user is explicitly allowed to create their own user
+ *   document, which is essential for the signup process.
+ * - **User Listing Disabled**: To protect user privacy and prevent data scraping,
+ *   it is impossible for any client to list all documents in the `/users` collection.
+ * - **Default Deny**: Any access not explicitly granted by these rules is denied.
+ *
+ * ## Denormalization for Authorization
+ * The primary authorization mechanism relies on the document ID matching the
+ * authenticated user's UID. Additionally, during creation, we ensure the document's
+ * internal `id` field is set to the user's UID to maintain data integrity and
+ * simplify client-side queries. This `id` field is then made immutable on update.
+ *
+ * ## Structural Segregation
+ * This ruleset uses a single, homogeneous `/users` collection where all documents
+ * share the same security posture: they are all private user profiles. This simple,
+ * segregated structure avoids complex conditional logic and improves security clarity.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions to improve readability and maintainability.
+
+    /**
+     * Checks if a user is signed into the application.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently signed-in user's UID matches the provided userId.
+     * This is the primary function for establishing document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * A robust check for update and delete operations. It verifies that a document
+     * exists before checking for ownership, preventing writes to non-existent paths.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description
+     *   Manages user profile documents. A user can create their own profile upon
+     *   signup, and can subsequently read, update, or delete it. Access is
+     *   strictly limited to the document owner.
+     * @path `/users/{userId}`
+     * @allow (create) An authenticated user creating their own profile document.
+     *        `auth: { uid: 'user_abc' }` writes to `/users/user_abc`
+     * @deny (get) A user trying to read another user's profile.
+     *       `auth: { uid: 'user_123' }` reads `/users/user_abc`
+     * @principle
+     *   Restricts access to a user's own data tree, enforcing privacy.
+     */
+    match /users/{userId} {
+      // READ Rules: Only the owner can get their document. Listing all users is forbidden.
+      allow get: if isOwner(userId);
+      allow list: if false;
+
+      // WRITE Rules: Users can create, update, and delete their own profile document.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
