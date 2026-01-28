@@ -9,7 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {Message} from 'genkit';
-import {z} from 'genkit/zod';
+import {z} from 'zod';
 
 const MessageSchema = z.object({
   role: z.enum(['user', 'model']),
