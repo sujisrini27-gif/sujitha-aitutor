@@ -40,6 +40,10 @@ const subjectChatFlow = ai.defineFlow(
     outputSchema: SubjectChatOutputSchema,
   },
   async ({history}) => {
+    if (history.length === 0) {
+      return {response: 'Which subject do you want to chat with me?'};
+    }
+
     const systemPrompt = `You are a Subject-Locked Tutor Chatbot designed for a learning application.
 
 ABSOLUTE RULES — NO EXCEPTIONS:
