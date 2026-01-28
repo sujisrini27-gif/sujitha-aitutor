@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "tutor-avatar-1",
+      "description": "Avatar for Dr. Evelyn Reed",
+      "imageUrl": "https://images.unsplash.com/photo-1557053910-d9eadeed1c58?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx3b21hbiUyMHBvcnRyYWl0fGVufDB8fHx8MTc2OTUxMzQyMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman portrait"
+    },
+    {
+      "id": "tutor-avatar-2",
+      "description": "Avatar for Samuel Jones",
+      "imageUrl": "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3Njk1MzA5ODJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man portrait"
+    },
+    {
+      "id": "tutor-avatar-3",
+      "description": "Avatar for Chloe Williams",
+      "imageUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3b21hbiUyMGZhY2V8ZW58MHx8fHwxNzY5NTgyODA1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman face"
+    },
+    {
+      "id": "tutor-avatar-4",
+      "description": "Avatar for Dr. Benjamin Carter",
+      "imageUrl": "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxtYW4lMjBzbWlsaW5nfGVufDB8fHx8MTc2OTUwMTUwNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man smiling"
+    },
+    {
+      "id": "tutor-profile-1",
+      "description": "Profile image for Dr. Evelyn Reed",
+      "imageUrl": "https://images.unsplash.com/photo-1752649936285-cd6ae1bb70fd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx3b21hbiUyMHRlYWNoaW5nfGVufDB8fHx8MTc2OTU5MTQyMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman teaching"
+    },
+    {
+      "id": "tutor-profile-2",
+      "description": "Profile image for Samuel Jones",
+      "imageUrl": "https://images.unsplash.com/photo-1726250873166-814c1f2cb74b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxtYW4lMjBjb2Rpbmd8ZW58MHx8fHwxNzY5NTkxMTI4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man coding"
+    },
+    {
+      "id": "tutor-profile-3",
+      "description": "Profile image for Chloe Williams",
+      "imageUrl": "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3b21hbiUyMHdyaXRpbmd8ZW58MHx8fHwxNzY5NTkxNDIyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman writing"
+    },
+    {
+      "id": "tutor-profile-4",
+      "description": "Profile image for Dr. Benjamin Carter",
+      "imageUrl": "https://images.unsplash.com/photo-1597163182295-0632d20f7498?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bWFuJTIwc2NpZW5jZXxlbnwwfHx8fDE3Njk1OTE0MjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man science"
+    }
+  ]
 }
