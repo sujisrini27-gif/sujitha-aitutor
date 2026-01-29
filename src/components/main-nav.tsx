@@ -9,7 +9,7 @@ const navItems = [
   { href: '/', label: 'Find a Tutor', icon: Search },
   { href: '/sessions', label: 'My Sessions', icon: CalendarCheck },
   { href: '/recommendations', label: 'AI Recommendations', icon: BrainCircuit },
-  { href: '/chatbot', label: 'Chatbot', icon: Bot },
+  { href: '/homework-helper', label: 'Homework Helper', icon: Bot },
 ];
 
 export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
