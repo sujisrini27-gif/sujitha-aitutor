@@ -40,7 +40,7 @@ const subjectChatFlow = ai.defineFlow(
     outputSchema: SubjectChatOutputSchema,
   },
   async ({history}) => {
-    if (history.length === 0) {
+    if (!history || history.length === 0) {
       return {response: 'Which subject do you want to chat with me?'};
     }
 

@@ -20,11 +20,10 @@ const chatSchema = z.object({
 type ChatFormValues = z.infer<typeof chatSchema>;
 
 export default function ChatbotPage() {
-  const [history, setHistory] = useState<ChatMessageType[]>([
-    { role: 'model', content: 'Which subject do you want to chat with me?' }
-  ]);
+  const [history, setHistory] = useState<ChatMessageType[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const initialMessage = 'Which subject do you want to chat with me?';
 
   const form = useForm<ChatFormValues>({
     resolver: zodResolver(chatSchema),
@@ -69,6 +68,7 @@ export default function ChatbotPage() {
           <CardTitle>Conversation</CardTitle>
         </CardHeader>
         <CardContent ref={scrollAreaRef} className="flex-1 space-y-4 overflow-y-auto pr-4">
+            <ChatMessage role="model" content={initialMessage} />
             {history.map((msg, index) => (
                 <ChatMessage key={index} role={msg.role} content={msg.content} />
             ))}
