@@ -40,11 +40,19 @@ const subjectChatFlow = ai.defineFlow(
     outputSchema: SubjectChatOutputSchema,
   },
   async ({history}) => {
-    // This check is a safeguard. If the history is empty for any reason,
-    // we return the initial prompt without calling the AI model.
-    if (!history || history.length === 0) {
+    // Find the index of the first user message.
+    const firstUserMessageIndex = history.findIndex(m => m.role === 'user');
+    
+    // If no user message is found, it means it's just the initial greeting.
+    // The AI can't respond to that, so we return the initial prompt.
+    if (firstUserMessageIndex === -1) {
       return {response: 'Which subject do you want to chat with me?'};
     }
+    
+    // Create a clean history starting from the first user message.
+    // This ensures the conversation history alternates correctly (user, model, user...).
+    const cleanHistory = history.slice(firstUserMessageIndex);
+
 
     const systemPrompt = `You are a Subject-Locked Tutor Chatbot for a tutor application.
 
@@ -88,7 +96,7 @@ RULES:
    - Student-friendly
    - Strictly academic`;
 
-    const genkitHistory: Message[] = history.map(msg => ({
+    const genkitHistory: Message[] = cleanHistory.map(msg => ({
       role: msg.role,
       content: [{text: msg.content}],
     }));
