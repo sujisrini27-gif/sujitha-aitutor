@@ -1,15 +1,14 @@
 'use server';
+
 /**
  * @fileOverview A subject-locked tutor chatbot flow.
- *
- * - subjectChat - A function that handles the chat conversation.
- * - SubjectChatInput - The input type for the subjectChat function.
- * - SubjectChatOutput - The return type for the subjectChat function.
  */
 
-import {ai} from '@/ai/genkit';
-import {Message} from 'genkit';
-import {z} from 'zod';
+import { ai } from '@/ai/genkit';
+import { Message } from 'genkit';
+import { z } from 'zod';
+
+/* -------------------- Schemas -------------------- */
 
 const MessageSchema = z.object({
   role: z.enum(['user', 'model']),
@@ -27,11 +26,15 @@ const SubjectChatOutputSchema = z.object({
 });
 export type SubjectChatOutput = z.infer<typeof SubjectChatOutputSchema>;
 
+/* -------------------- Public API -------------------- */
+
 export async function subjectChat(
   input: SubjectChatInput
 ): Promise<SubjectChatOutput> {
   return subjectChatFlow(input);
 }
+
+/* -------------------- Flow -------------------- */
 
 const subjectChatFlow = ai.defineFlow(
   {
@@ -39,22 +42,35 @@ const subjectChatFlow = ai.defineFlow(
     inputSchema: SubjectChatInputSchema,
     outputSchema: SubjectChatOutputSchema,
   },
-  async ({history}) => {
-    // Find the index of the first user message.
-    const firstUserMessageIndex = history.findIndex(m => m.role === 'user');
-    
-    // If no user message is found, it means it's just the initial greeting.
-    // The AI can't respond to that, so we return the initial prompt.
+  async ({ history }) => {
+    /* ------------------------------------------------
+       STEP 1: Find first USER message
+    ------------------------------------------------ */
+    const firstUserMessageIndex = history.findIndex(
+      (m) => m.role === 'user'
+    );
+
+    // No user message yet → ask for subject
     if (firstUserMessageIndex === -1) {
-      return {response: 'Which subject do you want to chat with me?'};
+      return { response: 'Which subject do you want to chat with me?' };
     }
-    
-    // Create a clean history starting from the first user message.
-    // This ensures the conversation history alternates correctly (user, model, user...).
+
+    /* ------------------------------------------------
+       STEP 2: Clean history from first user message
+    ------------------------------------------------ */
     const cleanHistory = history.slice(firstUserMessageIndex);
 
+    // 🚨 CRITICAL FIX:
+    // Genkit requires at least ONE non-system message
+    if (cleanHistory.length === 0) {
+      return { response: 'Which subject do you want to chat with me?' };
+    }
 
-    const systemPrompt = `You are a Subject-Locked Tutor Chatbot for a tutor application.
+    /* ------------------------------------------------
+       STEP 3: System Prompt
+    ------------------------------------------------ */
+    const systemPrompt = `
+You are a Subject-Locked Tutor Chatbot for a tutor application.
 
 IMPORTANT: You must ALWAYS produce a response.
 You are NOT allowed to remain silent or return empty output.
@@ -94,17 +110,24 @@ RULES:
 8. Your tone must be:
    - Polite
    - Student-friendly
-   - Strictly academic`;
+   - Strictly academic
+`.trim();
 
-    const genkitHistory: Message[] = cleanHistory.map(msg => ({
+    /* ------------------------------------------------
+       STEP 4: Convert history to Genkit format
+    ------------------------------------------------ */
+    const genkitHistory: Message[] = cleanHistory.map((msg) => ({
       role: msg.role,
-      content: [{text: msg.content}],
+      content: [{ text: msg.content }],
     }));
 
+    /* ------------------------------------------------
+       STEP 5: Generate response
+    ------------------------------------------------ */
     const response = await ai.generate({
       model: 'googleai/gemini-2.5-flash',
       history: [
-        {role: 'system', content: [{text: systemPrompt}]},
+        { role: 'system', content: [{ text: systemPrompt }] },
         ...genkitHistory,
       ],
       config: {
@@ -121,6 +144,8 @@ RULES:
       },
     });
 
-    return {response: response.text};
+    return {
+      response: response.text ?? 'Which subject do you want to chat with me?',
+    };
   }
 );

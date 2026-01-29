@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { Search, CalendarCheck, BrainCircuit, Bot } from 'lucide-react';
+import { Search, CalendarCheck, BrainCircuit, Bot, MessageCircle } from 'lucide-react';
 
 const navItems = [
   { href: '/', label: 'Find a Tutor', icon: Search },
   { href: '/sessions', label: 'My Sessions', icon: CalendarCheck },
   { href: '/recommendations', label: 'AI Recommendations', icon: BrainCircuit },
   { href: '/homework-helper', label: 'Homework Helper', icon: Bot },
+  { href: '/chatbot', label: 'Tutor Chatbot', icon: MessageCircle },
 ];
 
 export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
