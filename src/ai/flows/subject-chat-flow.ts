@@ -40,6 +40,8 @@ const subjectChatFlow = ai.defineFlow(
     outputSchema: SubjectChatOutputSchema,
   },
   async ({history}) => {
+    // This check is a safeguard. If the history is empty for any reason,
+    // we return the initial prompt without calling the AI model.
     if (!history || history.length === 0) {
       return {response: 'Which subject do you want to chat with me?'};
     }
